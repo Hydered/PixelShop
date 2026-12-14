@@ -1,0 +1,151 @@
+<Window x:Class="PixelShop.Views.ProductsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Список товаров"
+        Height="760"
+        Width="1100"
+        MinHeight="560"
+        MinWidth="900"
+        WindowStartupLocation="CenterScreen"
+        Background="#F2F7FA"
+        Icon="/Assets/icon.ico"
+        Loaded="Window_Loaded">
+    <DockPanel>
+        <Border
+            DockPanel.Dock="Top"
+            Background="White"
+            BorderBrush="#245C78"
+            BorderThickness="0,0,0,3"
+            Padding="20,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <Image
+                    Source="/Assets/logo.png"
+                    Height="58"
+                    Stretch="Uniform"
+                    HorizontalAlignment="Left"
+                    VerticalAlignment="Center" />
+
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="18,0,12,0">
+                    <TextBlock Text="Список товаров" Style="{StaticResource HeaderTextStyle}" />
+                    <TextBlock Text="Компания «Пиксель»" Margin="0,2,0,0" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <TextBlock
+                        Text="{Binding UserCaption}"
+                        FontWeight="Bold"
+                        FontSize="14"
+                        HorizontalAlignment="Right" />
+                    <TextBlock
+                        Text="{Binding RoleCaption}"
+                        FontSize="12"
+                        HorizontalAlignment="Right"
+                        Margin="0,2,0,8" />
+                    <Button
+                        Content="Выйти"
+                        Style="{StaticResource AccentButtonStyle}"
+                        HorizontalAlignment="Right"
+                        MinWidth="120"
+                        Click="LogoutButton_Click" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <ItemsControl ItemsSource="{Binding Products}" Margin="16,12,16,16">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border
+                            Background="{Binding CardBackground}"
+                            BorderBrush="#245C78"
+                            BorderThickness="1"
+                            CornerRadius="6"
+                            Padding="12"
+                            Margin="0,0,0,10">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="212" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="150" />
+                                </Grid.ColumnDefinitions>
+
+                                <Border
+                                    Width="200"
+                                    Height="132"
+                                    Background="#E8F0F4"
+                                    CornerRadius="4"
+                                    VerticalAlignment="Center">
+                                    <Image
+                                        Source="{Binding Photo}"
+                                        Stretch="Uniform"
+                                        MaxWidth="300"
+                                        MaxHeight="200" />
+                                </Border>
+
+                                <StackPanel Grid.Column="1" Margin="14,0,12,0" VerticalAlignment="Center">
+                                    <TextBlock TextWrapping="Wrap" Margin="0,0,0,6">
+                                        <Run Text="{Binding CategoryName, Mode=OneWay}" FontWeight="Bold" />
+                                        <Run Text=" | " />
+                                        <Run Text="{Binding ProductName, Mode=OneWay}" FontWeight="Bold" />
+                                    </TextBlock>
+                                    <TextBlock
+                                        Text="{Binding Description}"
+                                        TextWrapping="Wrap"
+                                        Margin="0,0,0,6" />
+                                    <TextBlock
+                                        Text="{Binding ManufacturerAndSupplier}"
+                                        TextWrapping="Wrap"
+                                        Margin="0,0,0,6" />
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                        <TextBlock
+                                            Text="{Binding OriginalPriceText}"
+                                            Foreground="{Binding OriginalPriceBrush}"
+                                            TextDecorations="{Binding OriginalPriceDecorations}" />
+                                        <TextBlock
+                                            Text="{Binding FinalPriceText}"
+                                            Foreground="Black"
+                                            Margin="8,0,0,0">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding HasDiscount}" Value="False">
+                                                            <Setter Property="Visibility" Value="Collapsed" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                        <TextBlock Text="{Binding UnitText}" Margin="4,0,0,0" />
+                                    </StackPanel>
+                                    <TextBlock Text="{Binding StockText}" />
+                                </StackPanel>
+
+                                <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <TextBlock
+                                        Text="Действующая скидка"
+                                        TextAlignment="Center"
+                                        TextWrapping="Wrap"
+                                        Width="130"
+                                        FontSize="12" />
+                                    <TextBlock
+                                        Text="{Binding DiscountText}"
+                                        FontWeight="Bold"
+                                        FontSize="22"
+                                        TextAlignment="Center"
+                                        Margin="0,6,0,0" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

@@ -1,0 +1,55 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <ApplicationIcon>Assets\icon.ico</ApplicationIcon>
+    <RootNamespace>PixelShop</RootNamespace>
+    <AssemblyName>PixelShop</AssemblyName>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="5.2.2" />
+    <PackageReference Include="System.Configuration.ConfigurationManager" Version="8.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\logo.png" />
+    <Resource Include="Assets\icon.ico" />
+    <None Include="Assets\picture.png" />
+    <None Include="Assets\images\*.png" />
+  </ItemGroup>
+
+  <Target Name="CopyProductPhotos" AfterTargets="Build">
+    <ItemGroup>
+      <ProductPhoto Include="Assets\images\*.png" />
+    </ItemGroup>
+    <Copy
+      SourceFiles="@(ProductPhoto)"
+      DestinationFiles="@(ProductPhoto->'$(TargetDir)images\%(Filename)%(Extension)')"
+      SkipUnchangedFiles="true" />
+    <Copy
+      SourceFiles="Assets\picture.png"
+      DestinationFiles="$(TargetDir)picture.png"
+      SkipUnchangedFiles="true" />
+  </Target>
+
+  <Target Name="CopyProductPhotosToPublish" AfterTargets="Publish">
+    <ItemGroup>
+      <ProductPhoto Include="Assets\images\*.png" />
+    </ItemGroup>
+    <Copy
+      SourceFiles="@(ProductPhoto)"
+      DestinationFiles="@(ProductPhoto->'$(PublishDir)images\%(Filename)%(Extension)')"
+      SkipUnchangedFiles="true" />
+    <Copy
+      SourceFiles="Assets\picture.png"
+      DestinationFiles="$(PublishDir)picture.png"
+      SkipUnchangedFiles="true" />
+  </Target>
+
+</Project>
