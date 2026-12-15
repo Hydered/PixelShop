@@ -17,6 +17,8 @@ namespace PixelShop.Services
         private static readonly Brush OldPriceBrush = Freeze(Color.FromRgb(0xC0, 0x00, 0x00));
 
         public static ProductCard Create(
+            int productId,
+            string article,
             string categoryName,
             string productName,
             string description,
@@ -47,10 +49,29 @@ namespace PixelShop.Services
 
             ProductCard card = new ProductCard
             {
+                ProductId = productId,
+                Article = article,
                 CategoryName = categoryName,
                 ProductName = productName,
                 Description = description,
+                ManufacturerName = manufacturerName,
+                SupplierName = supplierName,
                 ManufacturerAndSupplier = manufacturerName + "; " + supplierName,
+                Price = price,
+                StockQuantity = stockQuantity,
+                DiscountPercent = discountPercent,
+                SearchableText = string.Join(
+                    " ",
+                    article,
+                    categoryName,
+                    productName,
+                    description,
+                    manufacturerName,
+                    supplierName,
+                    price.ToString("N2", RussianCulture),
+                    unitName,
+                    stockQuantity.ToString(RussianCulture),
+                    discountPercent.ToString("0.##", RussianCulture)),
                 OriginalPriceText = price.ToString("N2", RussianCulture),
                 FinalPriceText = finalPrice.ToString("N2", RussianCulture),
                 UnitText = "; " + unitName,
@@ -65,7 +86,7 @@ namespace PixelShop.Services
             return card;
         }
 
-        private static ImageSource? LoadPhoto(string? photoPath)
+        public static ImageSource? LoadPhoto(string? photoPath)
         {
             string baseDirectory = AppDomain.CurrentDomain.BaseDirectory;
             if (!string.IsNullOrWhiteSpace(photoPath))

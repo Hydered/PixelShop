@@ -1,0 +1,95 @@
+<Window x:Class="PixelShop.Views.ProductEditorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Карточка товара"
+        Height="800"
+        Width="680"
+        MinHeight="620"
+        MinWidth="580"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="CanResize"
+        Icon="/Assets/icon.ico">
+    <DockPanel>
+        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="20,10,20,18">
+            <Button
+                Content="Сохранить"
+                Style="{StaticResource AccentButtonStyle}"
+                MinWidth="130"
+                Margin="0,0,10,0"
+                IsDefault="True"
+                Click="SaveButton_Click" />
+            <Button
+                Content="Отмена"
+                Style="{StaticResource AccentButtonStyle}"
+                MinWidth="110"
+                Click="CancelButton_Click" />
+        </StackPanel>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="24,18">
+                <TextBlock x:Name="HeaderTextBlock" Text="Карточка товара" Style="{StaticResource HeaderTextStyle}" Margin="0,0,0,16" />
+
+                <StackPanel x:Name="ProductIdPanel" Visibility="Collapsed" Margin="0,0,0,12">
+                    <TextBlock Text="ID товара" Style="{StaticResource FieldLabelStyle}" />
+                    <TextBox x:Name="ProductIdTextBox" Style="{StaticResource InputTextBoxStyle}" IsReadOnly="True" />
+                </StackPanel>
+
+                <TextBlock Text="Артикул" Style="{StaticResource FieldLabelStyle}" />
+                <TextBox x:Name="ArticleTextBox" Style="{StaticResource InputTextBoxStyle}" MaxLength="20" Margin="0,0,0,12" />
+
+                <TextBlock Text="Наименование" Style="{StaticResource FieldLabelStyle}" />
+                <TextBox x:Name="ProductNameTextBox" Style="{StaticResource InputTextBoxStyle}" MaxLength="200" Margin="0,0,0,12" />
+
+                <TextBlock Text="Категория" Style="{StaticResource FieldLabelStyle}" />
+                <ComboBox x:Name="CategoryComboBox" Padding="7,5" Margin="0,0,0,12" />
+
+                <TextBlock Text="Описание" Style="{StaticResource FieldLabelStyle}" />
+                <TextBox
+                    x:Name="DescriptionTextBox"
+                    Style="{StaticResource InputTextBoxStyle}"
+                    MaxLength="500"
+                    MinHeight="72"
+                    TextWrapping="Wrap"
+                    AcceptsReturn="True"
+                    Margin="0,0,0,12" />
+
+                <TextBlock Text="Производитель" Style="{StaticResource FieldLabelStyle}" />
+                <ComboBox x:Name="ManufacturerComboBox" Padding="7,5" Margin="0,0,0,12" />
+
+                <TextBlock Text="Поставщик" Style="{StaticResource FieldLabelStyle}" />
+                <ComboBox x:Name="SupplierComboBox" Padding="7,5" Margin="0,0,0,12" />
+
+                <TextBlock Text="Цена" Style="{StaticResource FieldLabelStyle}" />
+                <TextBox x:Name="PriceTextBox" Style="{StaticResource InputTextBoxStyle}" Margin="0,0,0,12" />
+
+                <TextBlock Text="Единица измерения" Style="{StaticResource FieldLabelStyle}" />
+                <ComboBox x:Name="UnitComboBox" Padding="7,5" Margin="0,0,0,12" />
+
+                <TextBlock Text="Количество на складе" Style="{StaticResource FieldLabelStyle}" />
+                <TextBox x:Name="StockTextBox" Style="{StaticResource InputTextBoxStyle}" Margin="0,0,0,12" />
+
+                <TextBlock Text="Действующая скидка, %" Style="{StaticResource FieldLabelStyle}" />
+                <TextBox x:Name="DiscountTextBox" Style="{StaticResource InputTextBoxStyle}" Margin="0,0,0,16" />
+
+                <TextBlock Text="Фото товара (необязательно)" Style="{StaticResource FieldLabelStyle}" />
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="150" Height="100" Background="#E8F0F4" CornerRadius="4" Margin="0,0,12,0">
+                        <Image x:Name="PhotoPreview" Stretch="Uniform" MaxWidth="300" MaxHeight="200" />
+                    </Border>
+                    <StackPanel VerticalAlignment="Center">
+                        <Button
+                            Content="Выбрать фото..."
+                            Style="{StaticResource AccentButtonStyle}"
+                            Click="ChoosePhotoButton_Click" />
+                        <TextBlock
+                            x:Name="PhotoStatusTextBlock"
+                            Text="Фото не выбрано"
+                            TextWrapping="Wrap"
+                            MaxWidth="360"
+                            Margin="0,8,0,0" />
+                    </StackPanel>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</Window>

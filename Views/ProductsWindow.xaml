@@ -57,8 +57,66 @@
             </Grid>
         </Border>
 
+        <Border
+            DockPanel.Dock="Top"
+            Background="White"
+            Padding="16,12"
+            BorderBrush="#D5E1E8"
+            BorderThickness="0,0,0,1"
+            Visibility="{Binding ManagerToolsVisibility}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="2*" />
+                    <ColumnDefinition Width="1.2*" />
+                    <ColumnDefinition Width="1.5*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Margin="0,0,12,0">
+                    <TextBlock Text="Поиск по товарам" Style="{StaticResource FieldLabelStyle}" />
+                    <TextBox
+                        x:Name="SearchTextBox"
+                        Style="{StaticResource InputTextBoxStyle}"
+                        TextChanged="Filters_Changed" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Margin="0,0,12,0">
+                    <TextBlock Text="Скидка" Style="{StaticResource FieldLabelStyle}" />
+                    <ComboBox
+                        x:Name="DiscountFilterComboBox"
+                        Padding="7,5"
+                        SelectedIndex="0"
+                        SelectionChanged="Filters_Changed">
+                        <ComboBoxItem Content="Все диапазоны" />
+                        <ComboBoxItem Content="0–9,99%" />
+                        <ComboBoxItem Content="10–19,99%" />
+                        <ComboBoxItem Content="20% и более" />
+                    </ComboBox>
+                </StackPanel>
+                <StackPanel Grid.Column="2" Margin="0,0,12,0">
+                    <TextBlock Text="Сортировка" Style="{StaticResource FieldLabelStyle}" />
+                    <ComboBox
+                        x:Name="SortComboBox"
+                        Padding="7,5"
+                        SelectedIndex="0"
+                        SelectionChanged="Filters_Changed">
+                        <ComboBoxItem Content="Без сортировки" />
+                        <ComboBoxItem Content="Цена: по возрастанию" />
+                        <ComboBoxItem Content="Цена: по убыванию" />
+                        <ComboBoxItem Content="Остаток: по возрастанию" />
+                        <ComboBoxItem Content="Остаток: по убыванию" />
+                    </ComboBox>
+                </StackPanel>
+                <Button
+                    Grid.Column="3"
+                    Content="Добавить товар"
+                    Style="{StaticResource AccentButtonStyle}"
+                    VerticalAlignment="Bottom"
+                    Visibility="{Binding AdminVisibility}"
+                    Click="AddProductButton_Click" />
+            </Grid>
+        </Border>
+
         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-            <ItemsControl ItemsSource="{Binding Products}" Margin="16,12,16,16">
+            <ItemsControl ItemsSource="{Binding ProductsView}" Margin="16,12,16,16">
                 <ItemsControl.ItemTemplate>
                     <DataTemplate>
                         <Border
@@ -140,6 +198,19 @@
                                         FontSize="22"
                                         TextAlignment="Center"
                                         Margin="0,6,0,0" />
+                                    <Button
+                                        Content="Редактировать"
+                                        Style="{StaticResource AccentButtonStyle}"
+                                        Margin="0,8,0,0"
+                                        Visibility="{Binding DataContext.AdminVisibility, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        Click="EditProductButton_Click" />
+                                    <Button
+                                        Content="Удалить"
+                                        Style="{StaticResource AccentButtonStyle}"
+                                        Background="#A62929"
+                                        Margin="0,6,0,0"
+                                        Visibility="{Binding DataContext.AdminVisibility, RelativeSource={RelativeSource AncestorType=Window}}"
+                                        Click="DeleteProductButton_Click" />
                                 </StackPanel>
                             </Grid>
                         </Border>
