@@ -47,6 +47,14 @@ namespace PixelShop.Views
             }
         }
 
+        public Visibility OrdersVisibility
+        {
+            get
+            {
+                return IsManagerOrAdmin ? Visibility.Visible : Visibility.Collapsed;
+            }
+        }
+
         private bool IsManagerOrAdmin
         {
             get
@@ -282,6 +290,25 @@ namespace PixelShop.Views
             LoginWindow loginWindow = new LoginWindow();
             loginWindow.Show();
             Close();
+        }
+
+        private void OrdersButton_Click(object sender, RoutedEventArgs e)
+        {
+            if (!IsManagerOrAdmin)
+            {
+                MessageBox.Show(
+                    "Просматривать заказы могут менеджер и администратор.",
+                    "Действие запрещено",
+                    MessageBoxButton.OK,
+                    MessageBoxImage.Warning);
+                return;
+            }
+
+            OrdersWindow ordersWindow = new OrdersWindow
+            {
+                Owner = this,
+            };
+            ordersWindow.ShowDialog();
         }
     }
 }

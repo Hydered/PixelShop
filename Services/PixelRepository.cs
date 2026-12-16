@@ -412,6 +412,257 @@ SELECT
             }
         }
 
+        public static IReadOnlyList<OrderCard> LoadOrders()
+        {
+            const string sql = @"
+SELECT
+    customerOrder.КодЗаказа AS OrderId,
+    customerOrder.Артикул AS Article,
+    status.Наименование AS StatusName,
+    point.Адрес AS PickupAddress,
+    customerOrder.ДатаЗаказа AS OrderDate,
+    customerOrder.ДатаВыдачи AS IssueDate
+FROM dbo.Заказ AS customerOrder
+INNER JOIN dbo.СтатусЗаказа AS status
+    ON status.КодСтатуса = customerOrder.КодСтатуса
+INNER JOIN dbo.ПунктВыдачи AS point
+    ON point.КодПункта = customerOrder.КодПункта
+ORDER BY customerOrder.КодЗаказа;";
+
+            List<OrderCard> orders = new List<OrderCard>();
+            try
+            {
+                using SqlConnection connection = new SqlConnection(ConnectionFactory.ConnectionString);
+                using SqlCommand command = new SqlCommand(sql, connection);
+                connection.Open();
+                using SqlDataReader reader = command.ExecuteReader();
+                while (reader.Read())
+                {
+                    orders.Add(new OrderCard
+                    {
+                        OrderId = reader.GetInt32(reader.GetOrdinal("OrderId")),
+                        Article = reader.GetString(reader.GetOrdinal("Article")),
+                        StatusName = reader.GetString(reader.GetOrdinal("StatusName")),
+                        PickupAddress = reader.GetString(reader.GetOrdinal("PickupAddress")),
+                        OrderDate = reader.GetDateTime(reader.GetOrdinal("OrderDate")),
+                        IssueDate = reader.GetDateTime(reader.GetOrdinal("IssueDate")),
+                    });
+                }
+            }
+            catch (SqlException exception)
+            {
+                throw new InvalidOperationException(
+                    "Не удалось загрузить заказы из базы данных Pixel.",
+                    exception);
+            }
+
+            return orders;
+        }
+
+        public static OrderEditorOptions LoadOrderEditorOptions()
+        {
+            const string sql = @"
+SELECT Наименование FROM dbo.СтатусЗаказа ORDER BY Наименование;
+SELECT Адрес FROM dbo.ПунктВыдачи ORDER BY Адрес;";
+
+            try
+            {
+                using SqlConnection connection = new SqlConnection(ConnectionFactory.ConnectionString);
+                using SqlCommand command = new SqlCommand(sql, connection);
+                connection.Open();
+                using SqlDataReader reader = command.ExecuteReader();
+                List<string> statuses = ReadNames(reader);
+                reader.NextResult();
+                List<string> addresses = ReadNames(reader);
+                return new OrderEditorOptions(statuses, addresses);
+            }
+            catch (SqlException exception)
+            {
+                throw new InvalidOperationException(
+                    "Не удалось загрузить справочники заказов.",
+                    exception);
+            }
+        }
+
+        public static OrderDetails? LoadOrderDetails(int orderId)
+        {
+            const string sql = @"
+SELECT
+    customerOrder.КодЗаказа AS OrderId,
+    customerOrder.Артикул AS Article,
+    status.Наименование AS StatusName,
+    point.Адрес AS PickupAddress,
+    customerOrder.ДатаЗаказа AS OrderDate,
+    customerOrder.ДатаВыдачи AS IssueDate
+FROM dbo.Заказ AS customerOrder
+INNER JOIN dbo.СтатусЗаказа AS status
+    ON status.КодСтатуса = customerOrder.КодСтатуса
+INNER JOIN dbo.ПунктВыдачи AS point
+    ON point.КодПункта = customerOrder.КодПункта
+WHERE customerOrder.КодЗаказа = @orderId;";
+
+            try
+            {
+                using SqlConnection connection = new SqlConnection(ConnectionFactory.ConnectionString);
+                using SqlCommand command = new SqlCommand(sql, connection);
+                command.Parameters.Add("@orderId", SqlDbType.Int).Value = orderId;
+                connection.Open();
+                using SqlDataReader reader = command.ExecuteReader();
+                if (!reader.Read())
+                {
+                    return null;
+                }
+
+                return new OrderDetails
+                {
+                    OrderId = reader.GetInt32(reader.GetOrdinal("OrderId")),
+                    Article = reader.GetString(reader.GetOrdinal("Article")),
+                    StatusName = reader.GetString(reader.GetOrdinal("StatusName")),
+                    PickupAddress = reader.GetString(reader.GetOrdinal("PickupAddress")),
+                    OrderDate = reader.GetDateTime(reader.GetOrdinal("OrderDate")),
+                    IssueDate = reader.GetDateTime(reader.GetOrdinal("IssueDate")),
+                };
+            }
+            catch (SqlException exception)
+            {
+                throw new InvalidOperationException(
+                    "Не удалось загрузить заказ из базы данных Pixel.",
+                    exception);
+            }
+        }
+
+        public static int AddOrder(OrderDetails order)
+        {
+            const string nextIdSql = @"
+SELECT ISNULL(MAX(КодЗаказа), 0) + 1
+FROM dbo.Заказ WITH (TABLOCKX, HOLDLOCK);";
+            const string insertSql = @"
+INSERT INTO dbo.Заказ
+(
+    КодЗаказа,
+    Артикул,
+    КодСтатуса,
+    КодПункта,
+    ДатаЗаказа,
+    ДатаВыдачи
+)
+VALUES
+(
+    @orderId,
+    @article,
+    (SELECT КодСтатуса FROM dbo.СтатусЗаказа WHERE Наименование = @statusName),
+    (SELECT КодПункта FROM dbo.ПунктВыдачи WHERE Адрес = @pickupAddress),
+    @orderDate,
+    @issueDate
+);";
+
+            try
+            {
+                using SqlConnection connection = new SqlConnection(ConnectionFactory.ConnectionString);
+                connection.Open();
+                using SqlTransaction transaction = connection.BeginTransaction(IsolationLevel.Serializable);
+                try
+                {
+                    int orderId;
+                    using (SqlCommand command = new SqlCommand(nextIdSql, connection, transaction))
+                    {
+                        orderId = (int)command.ExecuteScalar()!;
+                    }
+
+                    using (SqlCommand command = new SqlCommand(
+                        "SET IDENTITY_INSERT dbo.Заказ ON;",
+                        connection,
+                        transaction))
+                    {
+                        command.ExecuteNonQuery();
+                    }
+
+                    try
+                    {
+                        using SqlCommand command = new SqlCommand(insertSql, connection, transaction);
+                        AddOrderParameters(command, order, orderId, includeArticle: true);
+                        command.ExecuteNonQuery();
+                    }
+                    finally
+                    {
+                        using SqlCommand command = new SqlCommand(
+                            "SET IDENTITY_INSERT dbo.Заказ OFF;",
+                            connection,
+                            transaction);
+                        command.ExecuteNonQuery();
+                    }
+
+                    transaction.Commit();
+                    return orderId;
+                }
+                catch
+                {
+                    if (transaction.Connection != null)
+                    {
+                        transaction.Rollback();
+                    }
+
+                    throw;
+                }
+            }
+            catch (SqlException exception)
+            {
+                throw new InvalidOperationException(
+                    "Не удалось добавить заказ. Проверьте уникальность артикула и значения полей.",
+                    exception);
+            }
+        }
+
+        public static void UpdateOrder(OrderDetails order)
+        {
+            const string sql = @"
+UPDATE dbo.Заказ
+SET
+    КодСтатуса = (SELECT КодСтатуса FROM dbo.СтатусЗаказа WHERE Наименование = @statusName),
+    КодПункта = (SELECT КодПункта FROM dbo.ПунктВыдачи WHERE Адрес = @pickupAddress),
+    ДатаЗаказа = @orderDate,
+    ДатаВыдачи = @issueDate
+WHERE КодЗаказа = @orderId;";
+
+            try
+            {
+                using SqlConnection connection = new SqlConnection(ConnectionFactory.ConnectionString);
+                using SqlCommand command = new SqlCommand(sql, connection);
+                AddOrderParameters(command, order, order.OrderId);
+                connection.Open();
+                if (command.ExecuteNonQuery() != 1)
+                {
+                    throw new InvalidOperationException("Заказ не найден. Обновите список заказов.");
+                }
+            }
+            catch (SqlException exception)
+            {
+                throw new InvalidOperationException(
+                    "Не удалось сохранить изменения заказа.",
+                    exception);
+            }
+        }
+
+        public static bool DeleteOrder(int orderId)
+        {
+            const string sql = "DELETE FROM dbo.Заказ WHERE КодЗаказа = @orderId;";
+
+            try
+            {
+                using SqlConnection connection = new SqlConnection(ConnectionFactory.ConnectionString);
+                using SqlCommand command = new SqlCommand(sql, connection);
+                command.Parameters.Add("@orderId", SqlDbType.Int).Value = orderId;
+                connection.Open();
+                return command.ExecuteNonQuery() == 1;
+            }
+            catch (SqlException exception)
+            {
+                throw new InvalidOperationException(
+                    "Не удалось удалить заказ из базы данных Pixel.",
+                    exception);
+            }
+        }
+
         public static bool IsProductPhotoUsed(string photoPath)
         {
             const string sql = @"
@@ -444,6 +695,24 @@ WHERE ПутьКФото = @photoPath;";
             }
 
             return names;
+        }
+
+        private static void AddOrderParameters(
+            SqlCommand command,
+            OrderDetails order,
+            int orderId,
+            bool includeArticle = false)
+        {
+            command.Parameters.Add("@orderId", SqlDbType.Int).Value = orderId;
+            if (includeArticle)
+            {
+                command.Parameters.Add("@article", SqlDbType.NVarChar, 20).Value = order.Article;
+            }
+
+            command.Parameters.Add("@statusName", SqlDbType.NVarChar, 50).Value = order.StatusName;
+            command.Parameters.Add("@pickupAddress", SqlDbType.NVarChar, 300).Value = order.PickupAddress;
+            command.Parameters.Add("@orderDate", SqlDbType.Date).Value = order.OrderDate.Date;
+            command.Parameters.Add("@issueDate", SqlDbType.Date).Value = order.IssueDate.Date;
         }
 
         private static void AddProductParameters(
